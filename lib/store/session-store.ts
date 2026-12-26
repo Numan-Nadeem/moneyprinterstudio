@@ -1,6 +1,12 @@
 "use client"
 
-import { loadJson, removeJson, saveJson } from "@/lib/store/chat-store"
+import {
+  chatKey,
+  imageChatKey,
+  loadJson,
+  removeJson,
+  saveJson,
+} from "@/lib/store/chat-store"
 
 /**
  * Per-agent chat sessions. Each session is a fully isolated conversation:
@@ -50,6 +56,24 @@ export function titleFromMessage(text: string): string {
   const cleaned = text.replace(/\s+/g, " ").trim()
   if (!cleaned) return DEFAULT_SESSION_TITLE
   return cleaned.length > 40 ? `${cleaned.slice(0, 40)}…` : cleaned
+}
+
+/**
+ * A session is blank when it still has the default title and neither the text
+ * chat store nor the image chat store contains any turns. Used to stop "New
+ * chat" from stacking up empty sessions.
+ */
+export function isSessionBlank(agentId: string, session: ChatSession): boolean {
+  if (session.title !== DEFAULT_SESSION_TITLE) return false
+  const text = loadJson<unknown[]>(chatKey(agentId, session.id))
+  const image = loadJson<unknown[]>(imageChatKey(agentId, session.id))
+  return !(Array.isArray(text) && text.length > 0) && !(Array.isArray(image) && image.length > 0)
+}
+
+/** Removes the conversation storage belonging to one session. */
+export function purgeSessionChats(agentId: string, sessionId: string): void {
+  removeJson(chatKey(agentId, sessionId))
+  removeJson(imageChatKey(agentId, sessionId))
 }
 
 /** Removes all persisted storage for a session's key namespaces. */

@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { CheckCircleIcon, PlugsConnectedIcon } from "@phosphor-icons/react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,11 +18,26 @@ import { useStudioSettings } from "@/hooks/use-studio-settings"
 
 const NONE = "__default__"
 
-function AgentRow({ agentId, name, description }: { agentId: string; name: string; description: string }) {
+function AgentRow({
+  agentId,
+  name,
+  description,
+}: {
+  agentId: string
+  name: string
+  description: string
+}) {
   const { settings, update } = useStudioSettings()
   const current = settings.agentSettings[agentId] ?? { instructions: "", providerId: null }
   const [draft, setDraft] = useState(current.instructions)
+  const [saved, setSaved] = useState(false)
   const dirty = draft !== current.instructions
+
+  useEffect(() => {
+    if (!saved) return
+    const timer = window.setTimeout(() => setSaved(false), 2400)
+    return () => window.clearTimeout(timer)
+  }, [saved])
 
   function save() {
     update((s) => ({
@@ -30,6 +47,7 @@ function AgentRow({ agentId, name, description }: { agentId: string; name: strin
         [agentId]: { ...(s.agentSettings[agentId] ?? { providerId: null }), instructions: draft },
       },
     }))
+    setSaved(true)
   }
 
   function setProvider(providerId: string | null, model: string | null) {
@@ -83,18 +101,21 @@ function AgentRow({ agentId, name, description }: { agentId: string; name: strin
   }
 
   return (
-    <li className="flex flex-col gap-4 px-6 py-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-foreground">{name}</h3>
-          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-muted-foreground">{description}</p>
+    <li className="flex flex-col gap-5 rounded-xl border border-border bg-card p-4 transition-colors duration-150 ease-ui hover:border-foreground/15 sm:p-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold tracking-tight text-foreground">{name}</h3>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         </div>
-        <div className="flex w-56 shrink-0 flex-col gap-1.5">
-          <Label htmlFor={`provider-${agentId}`} className="text-xs">
+
+        <div className="flex w-full shrink-0 flex-col gap-2 rounded-lg border border-border bg-background/40 p-3 sm:p-4 lg:w-72">
+          <Label htmlFor={`provider-${agentId}`} className="text-xs text-muted-foreground">
             Provider
           </Label>
           <Select value={selectValue} onValueChange={onSelect}>
-            <SelectTrigger id={`provider-${agentId}`} size="sm" className="w-full">
+            <SelectTrigger id={`provider-${agentId}`} className="w-full text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -117,29 +138,70 @@ function AgentRow({ agentId, name, description }: { agentId: string; name: strin
               })}
             </SelectContent>
           </Select>
-          {effective && (
-            <p className="truncate font-mono text-xs text-muted-foreground">
-              Uses: {effective.label} · {effectiveModel}
+          {effective ? (
+            <p
+              className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground"
+              title={`Uses: ${effective.label} · ${effectiveModel}`}
+            >
+              <PlugsConnectedIcon
+                className="size-3.5 shrink-0 text-primary"
+                weight="bold"
+                aria-hidden
+              />
+              <span className="min-w-0 truncate">
+                Uses: {effective.label} · {effectiveModel}
+              </span>
             </p>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">No provider configured yet</p>
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`instructions-${agentId}`} className="text-xs">
-          Additional instructions (appended to the master prompt)
-        </Label>
+
+      <div className="flex flex-col gap-2.5 border-t border-border pt-5">
+        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3">
+          <Label htmlFor={`instructions-${agentId}`}>Additional instructions</Label>
+          <span className="text-[11px] text-muted-foreground">
+            Appended to the fixed master prompt
+          </span>
+        </div>
         <Textarea
           id={`instructions-${agentId}`}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            setSaved(false)
+          }}
           placeholder="e.g. Always answer in English. Keep dialogue under 10 words per scene."
-          className="min-h-20 text-sm"
+          className="min-h-28 resize-y leading-relaxed"
         />
-        {dirty && (
-          <div className="flex justify-end">
-            <Button size="sm" onClick={save}>
-              Save instructions
-            </Button>
+        {(dirty || saved) && (
+          <div className="flex min-h-10 flex-wrap items-center justify-end gap-3">
+            {dirty ? (
+              <>
+                <span className="animate-in flex items-center gap-2 text-[11px] text-muted-foreground fade-in-0 slide-in-from-bottom-1 duration-150">
+                  <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+                  Unsaved edits
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={save}
+                  className="h-10 px-4 sm:h-9"
+                >
+                  Save instructions
+                </Button>
+              </>
+            ) : saved ? (
+              <Badge
+                role="status"
+                variant="secondary"
+                className="animate-in gap-1.5 border-pastel-green-foreground/20 bg-pastel-green px-2 py-1 text-pastel-green-foreground fade-in-0 slide-in-from-bottom-1 duration-150"
+              >
+                <CheckCircleIcon className="size-3.5" weight="fill" aria-hidden />
+                Instructions saved
+              </Badge>
+            ) : null}
           </div>
         )}
       </div>
@@ -149,18 +211,31 @@ function AgentRow({ agentId, name, description }: { agentId: string; name: strin
 
 export function AgentsSection() {
   return (
-    <section aria-labelledby="agents-heading" className="flex flex-col gap-6">
-      <div>
-        <h2 id="agents-heading" className="font-serif text-2xl tracking-tight text-foreground">
-          Agent Configuration
+    <section
+      id="agents"
+      aria-labelledby="agents-heading"
+      className="flex scroll-mt-20 flex-col gap-5 sm:gap-6"
+    >
+      <div className="min-w-0">
+        <h2
+          id="agents-heading"
+          className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+        >
+          Agent configuration
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Master prompts are fixed. Add per-agent instructions and assign a provider to each agent.
+        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          Master prompts stay fixed. Route each agent to a provider and layer on instructions of
+          your own.
         </p>
       </div>
-      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-card">
+      <ul className="flex flex-col gap-3 sm:gap-4">
         {AGENTS.map((a) => (
-          <AgentRow key={a.id} agentId={a.id} name={a.name} description={a.description} />
+          <AgentRow
+            key={a.id}
+            agentId={a.id}
+            name={a.name}
+            description={a.description}
+          />
         ))}
       </ul>
     </section>

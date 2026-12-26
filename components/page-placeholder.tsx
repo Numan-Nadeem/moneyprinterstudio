@@ -8,13 +8,15 @@ export function PagePlaceholder({
   description: string
 }) {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12 md:py-20">
-      <div className="animate-fade-up">
-        <p className="font-mono text-xs tracking-[0.1em] text-muted-foreground uppercase">{eyebrow}</p>
-        <h1 className="mt-3 font-serif text-3xl tracking-tight md:text-4xl">{title}</h1>
-        <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">{description}</p>
+    <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div>
+        <p className="text-[11px] font-medium text-muted-foreground">{eyebrow}</p>
+        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
       </div>
-      <div className="mt-10 rounded-lg border border-dashed bg-card p-10 text-center">
+      <div className="mt-8 rounded-xl border border-dashed border-border bg-card/50 p-10 text-center">
         <p className="text-sm text-muted-foreground">Coming in a later phase.</p>
       </div>
     </div>

@@ -32,7 +32,7 @@ export const AGENTS: readonly AgentDefinition[] = [
       "Receives a storyboard and extracts only the Image Generation Prompt for each scene, one at a time, in exact order.",
     type: "text",
     promptFile: "AI_Storyboard_Prompt_Extractor_Master_Prompt.md",
-    openingLine: "Please paste your complete storyboard.",
+    openingLine: "Extract image prompts from a storyboard.",
   },
   {
     id: "image-generator",
@@ -42,7 +42,7 @@ export const AGENTS: readonly AgentDefinition[] = [
       "Generates exactly one cinematic 9:16 image per pasted prompt with strict character and scene continuity, then waits for the next prompt.",
     type: "image",
     promptFile: "AI_Cinematic_Image_Generator_Master_Prompt.md",
-    openingLine: "Paste your first image generation prompt.",
+    openingLine: "Generate your first frame.",
   },
   {
     id: "video-prompt-extractor",
@@ -52,7 +52,7 @@ export const AGENTS: readonly AgentDefinition[] = [
       "Receives a storyboard and returns every scene's Video Generation Prompt, Dialogue, Sound Design, Camera, and Transition in a single response.",
     type: "text",
     promptFile: "AI_Storyboard_Video_Prompt_Extractor_Master_Prompt.md",
-    openingLine: "Please paste your complete storyboard.",
+    openingLine: "Extract video prompts from a storyboard.",
   },
   {
     id: "post-processing",
@@ -62,7 +62,7 @@ export const AGENTS: readonly AgentDefinition[] = [
       "Generates a complete SEO package for the video: primary title, alternative titles, description, hashtags, tags, filename, category, language, audience, and upload time.",
     type: "text",
     promptFile: "SEO_Metadata_Generator_Master_Prompt.md",
-    openingLine: "Please paste your complete storyboard.",
+    openingLine: "Prepare your upload metadata.",
   },
 ] as const
 

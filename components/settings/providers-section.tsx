@@ -8,8 +8,12 @@ import {
   ArrowsClockwiseIcon,
   StethoscopeIcon,
   XCircleIcon,
+  WarningCircleIcon,
+  PlugsConnectedIcon,
+  StarIcon,
 } from "@phosphor-icons/react"
 import type { ProbeResult } from "@/app/api/provider-probe/route"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useStudioSettings } from "@/hooks/use-studio-settings"
+import { cn } from "@/lib/utils"
 import {
   DEFAULT_MODELS,
   PROVIDER_KIND_LABELS,
@@ -248,18 +253,29 @@ export function ProvidersSection() {
       models.some((m) => m.id.trim()))
 
   return (
-    <section aria-labelledby="providers-heading" className="flex flex-col gap-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 id="providers-heading" className="font-serif text-2xl tracking-tight text-foreground">
-            AI Providers
+    <section
+      id="providers"
+      aria-labelledby="providers-heading"
+      className="flex scroll-mt-20 flex-col gap-5 sm:gap-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <h2
+            id="providers-heading"
+            className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+          >
+            AI providers
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Bring your own API keys. Keys stay in this browser and are sent only with your requests.
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Bring your own keys — stored in this browser and sent only with your requests.
           </p>
         </div>
         {!adding && (
-          <Button onClick={() => setAdding(true)} size="sm">
+          <Button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="h-10 w-full shrink-0 sm:h-9 sm:w-auto"
+          >
             <PlusIcon className="size-4" weight="bold" aria-hidden />
             Add provider
           </Button>
@@ -267,146 +283,248 @@ export function ProvidersSection() {
       </div>
 
       {settings.providers.length === 0 && !adding && (
-        <div className="rounded-lg border border-border bg-card px-6 py-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            No providers yet. Add one to start chatting with the agents.
-          </p>
+        <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-border bg-card/50 px-6 py-10 sm:py-12">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <PlugsConnectedIcon className="size-5" weight="bold" aria-hidden />
+          </span>
+          <div className="max-w-md">
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              No providers connected
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Add a provider to unlock the agents. Keys stay on this device and travel only with
+              your requests.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="h-10 w-full sm:h-9 sm:w-auto"
+          >
+            <PlusIcon className="size-4" weight="bold" aria-hidden />
+            Add your first provider
+          </Button>
         </div>
       )}
 
       {syncError && (
-        <p role="alert" className="rounded-md bg-pastel-red px-4 py-3 text-sm text-pastel-red-foreground">
-          {syncError}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border border-pastel-red-foreground/20 bg-pastel-red px-4 py-3.5 text-sm text-pastel-red-foreground"
+        >
+          <WarningCircleIcon className="mt-0.5 size-4 shrink-0" weight="fill" aria-hidden />
+          <p className="leading-relaxed">{syncError}</p>
+        </div>
       )}
 
       {settings.providers.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-card">
+        <ul className="flex flex-col gap-3 sm:gap-4">
           {settings.providers.map((p) => {
             const isDefault = settings.defaultProviderId === p.id
+            const results = probeResults[p.id]
             return (
-              <li key={p.id} className="flex flex-col gap-3 px-5 py-4">
-                <div className="flex items-center gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium text-foreground">{p.label}</span>
-                    {isDefault && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-pastel-green px-2 py-0.5 text-xs font-medium uppercase tracking-wider text-pastel-green-foreground">
-                        <CheckCircleIcon className="size-3" weight="fill" aria-hidden />
-                        Default
-                      </span>
+              <li
+                key={p.id}
+                className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 transition-colors duration-150 ease-ui hover:border-foreground/15 sm:p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
+                      isDefault
+                        ? "bg-primary/10 text-primary"
+                        : "bg-secondary text-muted-foreground",
                     )}
+                  >
+                    {p.label.trim().charAt(0).toUpperCase() || "P"}
                   </div>
-                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                    {PROVIDER_KIND_LABELS[p.kind]}
-                    {p.kind === "custom" && p.baseUrl ? ` · ${p.baseUrl}` : ""} · {p.model}
-                    {p.apiKey ? ` · key ····${p.apiKey.slice(-4)}` : " · headers auth"}
-                  </p>
-                </div>
-                {p.kind === "custom" && (p.models?.length ?? 0) > 1 && (
-                  <Select value={p.model} onValueChange={(v) => setProviderModel(p.id, v)}>
-                    <SelectTrigger
-                      aria-label={`Active model for ${p.label}`}
-                      size="sm"
-                      className="max-w-44 font-mono text-xs"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {p.models?.map((m) => (
-                        <SelectItem key={m.id} value={m.id}>
-                          {m.label || m.id}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-                {p.kind === "custom" && (
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+                        {p.label}
+                      </span>
+                      {isDefault && (
+                        <Badge
+                          variant="secondary"
+                          className="border-pastel-green-foreground/20 bg-pastel-green text-pastel-green-foreground"
+                        >
+                          <CheckCircleIcon className="size-3" weight="fill" aria-hidden />
+                          Default
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+                      <span>{PROVIDER_KIND_LABELS[p.kind]}</span>
+                      {p.kind === "custom" && p.baseUrl && (
+                        <>
+                          <span aria-hidden className="text-muted-foreground/40">
+                            /
+                          </span>
+                          <span className="max-w-full truncate" title={p.baseUrl}>
+                            {p.baseUrl}
+                          </span>
+                        </>
+                      )}
+                      <span aria-hidden className="text-muted-foreground/40">
+                        /
+                      </span>
+                      <span
+                        className="max-w-full truncate rounded-md bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-foreground/85"
+                        title={p.model}
+                      >
+                        {p.model}
+                      </span>
+                      <span aria-hidden className="text-muted-foreground/40">
+                        /
+                      </span>
+                      <span className="rounded-md bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px]">
+                        {p.apiKey ? `key ····${p.apiKey.slice(-4)}` : "headers auth"}
+                      </span>
+                    </div>
+                  </div>
                   <Button
+                    type="button"
                     variant="ghost"
-                    size="sm"
-                    disabled={syncingId === p.id}
-                    onClick={() => syncModels(p.id)}
+                    size="icon"
+                    aria-label={`Remove ${p.label}`}
+                    onClick={() => removeProvider(p.id)}
+                    className="-mt-1 -mr-1 shrink-0 text-muted-foreground hover:bg-pastel-red hover:text-pastel-red-foreground active:scale-95"
                   >
-                    <ArrowsClockwiseIcon
-                      className={syncingId === p.id ? "size-4 animate-spin" : "size-4"}
-                      weight="bold"
-                      aria-hidden
-                    />
-                    {syncingId === p.id ? "Syncing…" : "Sync models"}
+                    <TrashIcon className="size-4" weight="bold" aria-hidden />
                   </Button>
-                )}
-                {p.kind === "custom" && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={probingId === p.id}
-                    onClick={() => probeProvider(p.id)}
-                  >
-                    <StethoscopeIcon
-                      className={probingId === p.id ? "size-4 animate-pulse" : "size-4"}
-                      weight="bold"
-                      aria-hidden
-                    />
-                    {probingId === p.id ? "Testing…" : "Test models"}
-                  </Button>
-                )}
-                {!isDefault && (
-                  <Button variant="ghost" size="sm" onClick={() => setDefault(p.id)}>
-                    Make default
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${p.label}`}
-                  onClick={() => removeProvider(p.id)}
-                >
-                  <TrashIcon className="size-4" weight="bold" aria-hidden />
-                </Button>
                 </div>
 
-                {probeResults[p.id] && (
-                  <div className="rounded-md border border-border bg-muted/40 p-3">
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Live test results
-                    </p>
+                {(p.kind === "custom" || !isDefault) && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                    {p.kind === "custom" && (p.models?.length ?? 0) > 1 && (
+                      <Select value={p.model} onValueChange={(v) => setProviderModel(p.id, v)}>
+                        <SelectTrigger
+                          aria-label={`Active model for ${p.label}`}
+                          className="w-full font-mono text-xs sm:w-auto sm:max-w-64"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {p.models?.map((m) => (
+                            <SelectItem key={m.id} value={m.id}>
+                              {m.label || m.id}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    {p.kind === "custom" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={syncingId === p.id}
+                        onClick={() => syncModels(p.id)}
+                        className="h-10 flex-1 px-3 text-xs sm:h-8 sm:flex-none"
+                      >
+                        <ArrowsClockwiseIcon
+                          className={
+                            syncingId === p.id ? "size-4 animate-spin" : "size-4"
+                          }
+                          weight="bold"
+                          aria-hidden
+                        />
+                        {syncingId === p.id ? "Syncing…" : "Sync models"}
+                      </Button>
+                    )}
+                    {p.kind === "custom" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={probingId === p.id}
+                        onClick={() => probeProvider(p.id)}
+                        className="h-10 flex-1 px-3 text-xs sm:h-8 sm:flex-none"
+                      >
+                        <StethoscopeIcon
+                          className={probingId === p.id ? "size-4 animate-pulse" : "size-4"}
+                          weight="bold"
+                          aria-hidden
+                        />
+                        {probingId === p.id ? "Testing…" : "Test models"}
+                      </Button>
+                    )}
+                    {!isDefault && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setDefault(p.id)}
+                        className="h-10 w-full px-3 text-xs sm:ml-auto sm:h-8 sm:w-auto"
+                      >
+                        <StarIcon className="size-4" weight="bold" aria-hidden />
+                        Make default
+                      </Button>
+                    )}
+                  </div>
+                )}
+
+                {results && (
+                  <div
+                    aria-live="polite"
+                    className="animate-in rounded-lg border border-border bg-background/40 p-3.5 fade-in-0 slide-in-from-bottom-1 duration-150 sm:p-4"
+                  >
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-foreground">Live test results</p>
+                      <Badge variant="secondary" className="bg-white/[0.04] text-muted-foreground">
+                        {results.filter((r) => r.ok).length} / {results.length} responding
+                      </Badge>
+                    </div>
                     <ul className="flex flex-col gap-2">
-                      {probeResults[p.id].map((r) => (
-                        <li key={r.model} className="flex items-start gap-2 text-xs">
-                          {r.ok ? (
-                            <CheckCircleIcon
-                              className="mt-0.5 size-4 shrink-0 text-pastel-green-foreground"
-                              weight="fill"
-                              aria-hidden
-                            />
-                          ) : (
-                            <XCircleIcon
-                              className="mt-0.5 size-4 shrink-0 text-pastel-red-foreground"
-                              weight="fill"
-                              aria-hidden
-                            />
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <span className="font-mono text-foreground">{r.model}</span>
-                            {r.ok ? (
-                              <span className="ml-2 text-muted-foreground">
-                                works · {r.format} format
+                      {results.map((r) => (
+                        <li
+                          key={r.model}
+                          className="flex flex-col gap-2 rounded-lg border border-border bg-card/60 px-3 py-2.5 text-xs sm:flex-row sm:items-start sm:justify-between"
+                        >
+                          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                            <span
+                              className={cn(
+                                "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md",
+                                r.ok
+                                  ? "bg-pastel-green text-pastel-green-foreground"
+                                  : "bg-pastel-red text-pastel-red-foreground",
+                              )}
+                            >
+                              {r.ok ? (
+                                <CheckCircleIcon
+                                  className="size-3.5"
+                                  weight="fill"
+                                  aria-hidden
+                                />
+                              ) : (
+                                <XCircleIcon className="size-3.5" weight="fill" aria-hidden />
+                              )}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <span className="font-mono text-[11px] break-all text-foreground">
+                                {r.model}
                               </span>
-                            ) : (
-                              <span className="ml-2 break-words text-muted-foreground">
-                                {r.error}
-                                {r.rerouted
-                                  ? " — the gateway rerouted this ID to a channel with no credentials"
-                                  : ""}
-                              </span>
-                            )}
+                              {r.ok ? (
+                                <p className="mt-0.5 text-muted-foreground">
+                                  works · {r.format} format
+                                </p>
+                              ) : (
+                                <p className="mt-0.5 leading-relaxed break-words text-muted-foreground">
+                                  {r.error}
+                                  {r.rerouted
+                                    ? " — the gateway rerouted this ID to a channel with no credentials"
+                                    : ""}
+                                </p>
+                              )}
+                            </div>
                           </div>
                           {r.ok && p.model !== r.model && (
                             <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 shrink-0 px-2 text-xs"
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              className="h-8 shrink-0 self-start px-2.5 text-xs"
                               onClick={() => setProviderModel(p.id, r.model)}
                             >
                               Use
@@ -415,8 +533,8 @@ export function ProvidersSection() {
                         </li>
                       ))}
                     </ul>
-                    {probeResults[p.id].every((r) => !r.ok) && (
-                      <p className="mt-3 leading-relaxed text-xs text-muted-foreground">
+                    {results.every((r) => !r.ok) && (
+                      <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
                         None of these model IDs can be served with this key. The IDs must match
                         what your gateway exposes — check the model list on your provider
                         dashboard and add a working ID.
@@ -432,14 +550,28 @@ export function ProvidersSection() {
 
       {adding && (
         <form
-          className="flex flex-col gap-4 rounded-lg border border-border bg-card p-6"
+          className="animate-in flex flex-col gap-6 rounded-xl border border-border bg-card p-4 fade-in-0 slide-in-from-bottom-1 duration-150 sm:p-5 md:p-6"
           onSubmit={(e) => {
             e.preventDefault()
             addProvider()
           }}
         >
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <PlugsConnectedIcon className="size-5" weight="bold" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                Add a provider
+              </h3>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                Connect a hosted gateway, a first-party API, or any OpenAI-compatible endpoint.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-x-5 gap-y-4 border-t border-border pt-5 md:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="provider-kind">Provider</Label>
               <Select
                 value={kind}
@@ -461,8 +593,10 @@ export function ProvidersSection() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="provider-label">{isCustom ? "Display name" : "Label (optional)"}</Label>
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="provider-label">
+                {isCustom ? "Display name" : "Label (optional)"}
+              </Label>
               <Input
                 id="provider-label"
                 value={label}
@@ -473,7 +607,7 @@ export function ProvidersSection() {
 
             {isCustom && (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex min-w-0 flex-col gap-2">
                   <Label htmlFor="provider-slug">Provider ID</Label>
                   <Input
                     id="provider-slug"
@@ -484,11 +618,11 @@ export function ProvidersSection() {
                     className="font-mono"
                     aria-describedby="provider-slug-hint"
                   />
-                  <p id="provider-slug-hint" className="text-xs text-muted-foreground">
+                  <p id="provider-slug-hint" className="text-[11px] text-muted-foreground">
                     Lowercase letters, numbers, hyphens, or underscores
                   </p>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex min-w-0 flex-col gap-2">
                   <Label htmlFor="provider-base-url">Base URL</Label>
                   <Input
                     id="provider-base-url"
@@ -503,7 +637,7 @@ export function ProvidersSection() {
               </>
             )}
 
-            <div className="flex flex-col gap-2">
+            <div className={cn("flex min-w-0 flex-col gap-2", isCustom && "md:col-span-2")}>
               <Label htmlFor="provider-key">API key</Label>
               <Input
                 id="provider-key"
@@ -516,14 +650,14 @@ export function ProvidersSection() {
                 aria-describedby={isCustom ? "provider-key-hint" : undefined}
               />
               {isCustom && (
-                <p id="provider-key-hint" className="text-xs text-muted-foreground">
+                <p id="provider-key-hint" className="text-[11px] text-muted-foreground">
                   Optional. Leave empty if you manage auth via headers.
                 </p>
               )}
             </div>
 
             {!isCustom && (
-              <div className="flex flex-col gap-2">
+              <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="provider-model">Model</Label>
                 <Input
                   id="provider-model"
@@ -537,50 +671,59 @@ export function ProvidersSection() {
           </div>
 
           {isCustom && (
-            <>
+            <div className="flex flex-col gap-4 border-t border-border pt-5">
               {/* Models list */}
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-sm font-medium text-foreground">Models</legend>
-                {models.map((m, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <Input
-                      aria-label={`Model ${i + 1} ID`}
-                      value={m.id}
-                      onChange={(e) =>
-                        setModels((rows) =>
-                          rows.map((r, j) => (j === i ? { ...r, id: e.target.value } : r)),
-                        )
-                      }
-                      placeholder="model-id"
-                      className="font-mono"
-                    />
-                    <Input
-                      aria-label={`Model ${i + 1} display name`}
-                      value={m.label}
-                      onChange={(e) =>
-                        setModels((rows) =>
-                          rows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)),
-                        )
-                      }
-                      placeholder="Display Name"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove model ${i + 1}`}
-                      disabled={models.length === 1}
-                      onClick={() => setModels((rows) => rows.filter((_, j) => j !== i))}
+              <fieldset className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-background/40 p-4">
+                <legend className="px-1 text-[13px] font-medium text-foreground">Models</legend>
+                <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+                  At least one model ID is required. The first model becomes the active model.
+                </p>
+                <div className="mt-1 flex flex-col gap-2.5">
+                  {models.map((m, i) => (
+                    <div
+                      key={i}
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
                     >
-                      <TrashIcon className="size-4" weight="bold" aria-hidden />
-                    </Button>
-                  </div>
-                ))}
+                      <Input
+                        aria-label={`Model ${i + 1} ID`}
+                        value={m.id}
+                        onChange={(e) =>
+                          setModels((rows) =>
+                            rows.map((r, j) => (j === i ? { ...r, id: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="model-id"
+                        className="font-mono"
+                      />
+                      <Input
+                        aria-label={`Model ${i + 1} display name`}
+                        value={m.label}
+                        onChange={(e) =>
+                          setModels((rows) =>
+                            rows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Display Name"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove model ${i + 1}`}
+                        disabled={models.length === 1}
+                        onClick={() => setModels((rows) => rows.filter((_, j) => j !== i))}
+                        className="justify-self-end text-muted-foreground hover:bg-pastel-red hover:text-pastel-red-foreground active:scale-95 disabled:opacity-30 sm:size-8"
+                      >
+                        <TrashIcon className="size-4" weight="bold" aria-hidden />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="self-start"
+                  className="h-9 self-start px-3 text-xs sm:h-8"
                   onClick={() => setModels((rows) => [...rows, { id: "", label: "" }])}
                 >
                   <PlusIcon className="size-4" weight="bold" aria-hidden />
@@ -589,64 +732,87 @@ export function ProvidersSection() {
               </fieldset>
 
               {/* Headers list */}
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-2 text-sm font-medium text-foreground">
-                  Headers (optional)
+              <fieldset className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-background/40 p-4">
+                <legend className="px-1 text-[13px] font-medium text-foreground">
+                  Headers{" "}
+                  <span className="font-normal text-muted-foreground">(optional)</span>
                 </legend>
-                {headerRows.map((h, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <Input
-                      aria-label={`Header ${i + 1} name`}
-                      value={h.name}
-                      onChange={(e) =>
-                        setHeaderRows((rows) =>
-                          rows.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)),
-                        )
-                      }
-                      placeholder="Header-Name"
-                      className="font-mono"
-                    />
-                    <Input
-                      aria-label={`Header ${i + 1} value`}
-                      value={h.value}
-                      onChange={(e) =>
-                        setHeaderRows((rows) =>
-                          rows.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)),
-                        )
-                      }
-                      placeholder="value"
-                      className="font-mono"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove header ${i + 1}`}
-                      onClick={() => setHeaderRows((rows) => rows.filter((_, j) => j !== i))}
+                <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+                  Sent with every request. Leave empty if the API key handles auth.
+                </p>
+                <div className="mt-1 flex flex-col gap-2.5">
+                  {headerRows.map((h, i) => (
+                    <div
+                      key={i}
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center"
                     >
-                      <TrashIcon className="size-4" weight="bold" aria-hidden />
-                    </Button>
-                  </div>
-                ))}
+                      <Input
+                        aria-label={`Header ${i + 1} name`}
+                        value={h.name}
+                        onChange={(e) =>
+                          setHeaderRows((rows) =>
+                            rows.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Header-Name"
+                        className="font-mono"
+                      />
+                      <Input
+                        aria-label={`Header ${i + 1} value`}
+                        value={h.value}
+                        onChange={(e) =>
+                          setHeaderRows((rows) =>
+                            rows.map((r, j) =>
+                              j === i ? { ...r, value: e.target.value } : r,
+                            ),
+                          )
+                        }
+                        placeholder="value"
+                        className="font-mono"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove header ${i + 1}`}
+                        onClick={() =>
+                          setHeaderRows((rows) => rows.filter((_, j) => j !== i))
+                        }
+                        className="justify-self-end text-muted-foreground hover:bg-pastel-red hover:text-pastel-red-foreground active:scale-95 sm:size-8"
+                      >
+                        <TrashIcon className="size-4" weight="bold" aria-hidden />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="self-start"
+                  className="h-9 self-start px-3 text-xs sm:h-8"
                   onClick={() => setHeaderRows((rows) => [...rows, { name: "", value: "" }])}
                 >
                   <PlusIcon className="size-4" weight="bold" aria-hidden />
                   Add header
                 </Button>
               </fieldset>
-            </>
+            </div>
           )}
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={resetForm}>
+          <div className="flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={resetForm}
+              className="h-10 w-full sm:h-9 sm:w-auto"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={!customValid}>
+            <Button
+              type="submit"
+              disabled={!customValid}
+              className="h-10 w-full sm:h-9 sm:w-auto"
+            >
               Save provider
             </Button>
           </div>

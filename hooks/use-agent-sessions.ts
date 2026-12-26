@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from "react"
 import {
   DEFAULT_SESSION_TITLE,
+  isSessionBlank,
   loadActiveSessionId,
   loadSessions,
   newSession,
+  purgeSessionChats,
   saveActiveSessionId,
   saveSessions,
   titleFromMessage,
@@ -21,6 +23,8 @@ interface UseAgentSessions {
   remove: (id: string) => void
   /** Sets a session's title from its first message, if still untitled. */
   titleFromFirstMessage: (id: string, text: string) => void
+  /** True while the active chat is still empty (no messages sent yet). */
+  activeIsBlank: boolean
   ready: boolean
 }
 
@@ -45,6 +49,22 @@ export function useAgentSessions(agentId: string): UseAgentSessions {
       saveSessions(agentId, loaded)
       saveActiveSessionId(agentId, first.id)
     }
+
+    // Collapse any duplicate empty sessions (e.g. from repeated New chat
+    // clicks), keeping the active empty chat if there is one.
+    const blankIds = new Set(
+      loaded.filter((s) => isSessionBlank(agentId, s)).map((s) => s.id),
+    )
+    if (blankIds.size > 1) {
+      const keepBlankId = active && blankIds.has(active) ? active : [...blankIds][0]
+      loaded = loaded.filter((s) => {
+        if (!blankIds.has(s.id) || s.id === keepBlankId) return true
+        purgeSessionChats(agentId, s.id)
+        return false
+      })
+      saveSessions(agentId, loaded)
+    }
+
     if (!active || !loaded.some((s) => s.id === active)) {
       active = loaded[0].id
       saveActiveSessionId(agentId, active)
@@ -71,10 +91,16 @@ export function useAgentSessions(agentId: string): UseAgentSessions {
   )
 
   const create = useCallback(() => {
+    // Never stack up blank chats: reuse an existing empty session instead.
+    const existingBlank = sessions.find((s) => isSessionBlank(agentId, s))
+    if (existingBlank) {
+      select(existingBlank.id)
+      return
+    }
     const session = newSession()
     persist([session, ...sessions])
     select(session.id)
-  }, [persist, select, sessions])
+  }, [agentId, persist, select, sessions])
 
   const rename = useCallback(
     (id: string, title: string) => {
@@ -113,5 +139,19 @@ export function useAgentSessions(agentId: string): UseAgentSessions {
     [agentId],
   )
 
-  return { sessions, activeId, select, create, rename, remove, titleFromFirstMessage, ready }
+  const activeIsBlank =
+    !!activeId &&
+    sessions.some((s) => s.id === activeId && isSessionBlank(agentId, s))
+
+  return {
+    sessions,
+    activeId,
+    select,
+    create,
+    rename,
+    remove,
+    titleFromFirstMessage,
+    activeIsBlank,
+    ready,
+  }
 }
