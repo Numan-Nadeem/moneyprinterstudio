@@ -19,9 +19,9 @@ Source: free prompt **“Sonu Studio — Morphing Bento Hero (full build brief)�
 
 | Prompt tile | Studio adaptation |
 |---|---|
-| Photo tiles | Supplied generated studio stills (`hero-frame.jpg`, `cta-frame.jpg`) |
-| Silhouette + cutout statement | `film-camera.png` cutout + typed line “Every frame starts with one line” |
-| Product object tiles | Supplied transparent film props: reel, film strip, clapperboard, camera |
+| Photo tiles | Generated studio soundstage & neo-noir movie stills (`studio-set.webp`, `night-courier.webp`) |
+| Silhouette + cutout statement | `film-camera.webp` cutout + typed line “Every frame starts with one line” |
+| Product object tiles | Transparent WebP film props: reel (`film-reel.webp`), ribbon (`film-strip.webp`), clapperboard (`clapperboard.webp`), Fresnel spotlight (`spotlight.webp`) |
 | Particle wave | Canvas-drawn apricot particle ribbon |
 | Photo portrait | Typographic “LOCAL-FIRST / BYOK” tile |
 | Apricot copy cards | Product copy + pipeline arrow link + `6–8` scene stat |

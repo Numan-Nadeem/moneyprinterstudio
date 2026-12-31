@@ -123,15 +123,16 @@ Proper sourcing matters more than the render. For each file you add:
 
 ### Credits manifest (current state)
 
-The supplied studio renders have been optimized and wired into the app:
+The landing assets are stored as high-DPI, WebP-compressed cutouts and scene stills in `public/assets/` (each of the seven tiles is unique with zero repeats):
 
-| Supplied file | App path | Placement | Source | Licence / usage note |
+| Source master (`images-generated/`) | App path | Placement | Source | Licence / usage note |
 |---|---|---|---|---|
-| `Vintage Cinematic Clapperboard Render.png` | `public/assets/flying/clapperboard.png` | Landing bento tile F — clapperboard object | Studio-generated from prompt 2.1, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
-| `Vintage Cinematic Film Reel and Strip.png` | `public/assets/flying/film-reel.png` | Landing bento tile D — film reel object | Studio-generated from prompt 2.2, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
-| `Vintage Cinema Camera Cutout.png` | `public/assets/flying/film-camera.png` | Landing bento tiles C + G — statement cutout & camera object | Studio-generated from prompt 2.3, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
-| `Cinematic Amber-Teal Film Ribbon.png` | `public/assets/flying/film-strip.png` | Landing bento tile E — film ribbon | Studio-generated from prompt 2.4, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
-| `Vintage Film Studio Glow.png` | `public/assets/scenes/hero-frame.jpg` | Landing bento tile A — portrait studio still | Studio-generated from prompt 3.1, supplied 2026-12-26 | Original AI-generated asset; studio-owned |
-| `Cinematic Film Studio in Amber and Teal.png` | `public/assets/scenes/cta-frame.jpg` | Landing bento tile B — wide studio still | Studio-generated from prompt 3.2, supplied 2026-12-26 | Original AI-generated asset; studio-owned |
+| `Studio Soundstage Production Still.png` | `public/assets/scenes/studio-set.webp` | Landing bento tile A — on-set soundstage still (`Studio 03 / On set`) | Nano Banana generated 2026-12-31 | Original AI-generated asset; studio-owned |
+| `Night Courier Cinema Still.png` | `public/assets/scenes/night-courier.webp` | Landing bento tile B — neo-noir movie still (`Night Courier / Pipeline`) | Nano Banana generated 2026-12-31 | Original AI-generated asset; studio-owned |
+| `Vintage Cinema Camera Cutout.png` | `public/assets/flying/film-camera.webp` | Landing bento tile C — statement cutout (`Shot 03 / On set`) | Studio-generated from prompt 2.3, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
+| `Vintage Cinematic Film Reel and Strip.png` | `public/assets/flying/film-reel.webp` | Landing bento tile D — film reel object | Studio-generated from prompt 2.2, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
+| `Cinematic Amber-Teal Film Ribbon.png` | `public/assets/flying/film-strip.webp` | Landing bento tile E — film ribbon | Studio-generated from prompt 2.4, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
+| `Vintage Cinematic Clapperboard Render.png` | `public/assets/flying/clapperboard.webp` | Landing bento tile F — clapperboard object | Studio-generated from prompt 2.1, supplied 2026-12-26 | Original AI-generated asset; RGBA alpha verified; studio-owned |
+| `Vintage Fresnel Spotlight Cutout.png` | `public/assets/flying/spotlight.webp` | Landing bento tile G — Fresnel spotlight object (`9:16 / Scene locked`) | Nano Banana generated 2026-12-31 + alpha matting | Original AI-generated asset; RGBA alpha verified; studio-owned |
 
-The original full-resolution downloads remain in `images-generated/` for reference; the optimized copies in `public/assets/` are what ship with the app (progressive JPEG stills, resized RGBA PNG cutouts). Font licences: Geist and Red Hat Mono (SIL OFL 1.1), Phosphor Icons (MIT).
+The full-resolution masters remain in `images-generated/` for reference; the WebP-compressed copies in `public/assets/` are what ship with the app. Font licences: Geist and Red Hat Mono (SIL OFL 1.1), Phosphor Icons (MIT).

@@ -525,8 +525,8 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/scenes/hero-frame.jpg"
-          alt="Vintage film studio in warm amber and deep teal light with a cinema camera, director's chair, and film reel"
+          src="/assets/scenes/studio-set.webp"
+          alt="Behind-the-scenes cinema soundstage at night with a cinematographer on a crane dolly and warm tungsten beams slicing through mist"
           className={styles.coverImg}
           draggable={false}
         />
@@ -537,8 +537,8 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/scenes/cta-frame.jpg"
-          alt="Wide cinematic film studio lit by one tungsten lamp and a teal window"
+          src="/assets/scenes/night-courier.webp"
+          alt="Neo-noir movie still of a lone courier walking down a rain-slicked cobblestone street past warm amber shopfront windows and a classic dark coupe"
           className={styles.coverImg}
           draggable={false}
         />
@@ -553,7 +553,7 @@ export function StudioLanding() {
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/flying/film-camera.png"
+          src="/assets/flying/film-camera.webp"
           alt=""
           aria-hidden
           draggable={false}
@@ -565,7 +565,7 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/flying/film-reel.png"
+          src="/assets/flying/film-reel.webp"
           alt="Vintage 35mm film reel with an unspooling film tail"
           draggable={false}
         />
@@ -576,7 +576,7 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/flying/film-strip.png"
+          src="/assets/flying/film-strip.webp"
           alt="Curved strip of blank 35mm film catching warm light"
           draggable={false}
         />
@@ -587,7 +587,7 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/flying/clapperboard.png"
+          src="/assets/flying/clapperboard.webp"
           alt="Vintage film clapperboard with amber-striped hinged arm"
           draggable={false}
         />
@@ -598,8 +598,8 @@ export function StudioLanding() {
       <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/flying/film-camera.png"
-          alt="Vintage 35mm cinema camera with dual film magazines"
+          src="/assets/flying/spotlight.webp"
+          alt="Vintage tungsten Fresnel cinema spotlight with open barn doors and a warm glowing amber lens"
           draggable={false}
         />
         <span className={styles.tileTag}>9:16 / Scene locked</span>
@@ -660,7 +660,7 @@ export function StudioLanding() {
     D: `${styles.reelTile} ${styles.containTile}`,
     E: `${styles.stripTile} ${styles.containTile}`,
     F: `${styles.cutoutTile} ${styles.containTile}`,
-    G: `${styles.cameraTile} ${styles.containTile}`,
+    G: `${styles.spotlightTile} ${styles.containTile}`,
     card1: styles.accentCard,
     card2: styles.accentCard,
     card3: styles.accentCard,
